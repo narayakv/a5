@@ -1,1 +1,61 @@
-<p>league-overview works!</p>
+<section class="league-container">
+
+  <!-- Loading message while retrieving league data. -->
+  @if (loading) {
+    <p role="status">Loading league data...</p>
+  }
+
+  <!-- Feedback if league data cannot be retrieved. -->
+  @if (errorMessage) {
+    <p class="error-message" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  <!-- League information once data is available. -->
+  @if (league && !loading && !errorMessage) {
+    <div class="league-heading">
+      <h1>{{ league.name }}</h1>
+      <p>{{ league.season }} Season | {{ league.total_rosters }} Teams</p>
+    </div>
+
+    <!-- The combined roster and owner statistics. -->
+    <section class="standings-section">
+      <h2>League Standings</h2>
+
+      <!-- Container allows horizontal scrolling on smaller screens
+           once responsive styling is implemented. -->
+      <div class="table-container">
+        <table class="standings-table">
+
+          <!-- Standings table column headings. -->
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Team</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Record</th>
+              <th scope="col">Points For</th>
+              <th scope="col">Points Against</th>
+            </tr>
+          </thead>
+
+          <!-- Generate one row for each team in the standings array.
+               Use the roster ID as the identifier. -->
+          <tbody>
+            @for (team of standings; track team.rosterId; let rank = $index) {
+              <tr>
+                <td>{{ rank + 1 }}</td>
+                <td>{{ team.teamName }}</td>
+                <td>{{ team.ownerName }}</td>
+                <td>{{ team.wins }}-{{ team.losses }}-{{ team.ties }}</td>
+                <td>{{ team.pointsFor.toFixed(2) }}</td>
+                <td>{{ team.pointsAgainst.toFixed(2) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

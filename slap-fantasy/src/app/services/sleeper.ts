@@ -45,6 +45,17 @@ export class Sleeper {
   }
 
   /**
+   * Retrieves information and settings for a specific fantasy league.
+   * @param leagueId Unique identifier of the selected league.
+   * @returns An Observable containing the league's information.
+   */
+  getLeague(leagueId: string): Observable<SleeperLeague> {
+    return this.http.get<SleeperLeague>(
+      `${this.baseUrl}/league/${leagueId}`
+    );
+  }
+
+  /**
    * Retrieves the users participating in a specific league.
    */
   getLeagueUsers(leagueId: string): Observable<SleeperLeagueUser[]> {

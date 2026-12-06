@@ -1,10 +1,44 @@
 <header class="site-header">
+
+  <!-- Application name also serves as a link to the homepage. -->
   <a routerLink="/" class="brand">
     <span class="brand-name">SLAP Fantasy</span>
     <span class="tagline">Beyond the Standings</span>
   </a>
 
+  <!-- Shared navigation links displayed throughout the application. -->
   <nav aria-label="Main navigation">
-    <a routerLink="/">Home</a>
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Home
+    </a>
+
+    <!-- Only display league-specific links when a league is selected. -->
+    @if (leagueId(); as id) {
+      <a
+        [routerLink]="['/league', id]"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        League Overview
+      </a>
+
+      <a
+        [routerLink]="['/league', id, 'teams']"
+        routerLinkActive="active"
+      >
+        Team Analysis
+      </a>
+
+      <a
+        [routerLink]="['/league', id, 'weekly']"
+        routerLinkActive="active"
+      >
+        Weekly Results
+      </a>
+    }
   </nav>
 </header>
