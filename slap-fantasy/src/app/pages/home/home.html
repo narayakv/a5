@@ -1,1 +1,74 @@
-<p>home works!</p>
+<section class="home-container">
+  <h1>Beyond the Standings</h1>
+  <p>Discover how your fantasy football team really performs.</p>
+
+  <!-- Form for searching a Sleeper account's leagues.
+       Calls searchLeagues() when the form is submitted. -->
+  <form (ngSubmit)="searchLeagues()" class="search-form">
+    
+    <!-- Username input field.
+       Uses two-way data binding to update the username property.
+       Disables the input while an API request is in progress. -->
+    <div class="form-group">
+      <label for="username">Sleeper Username</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        [(ngModel)]="username"
+        placeholder="Enter your Sleeper username"
+        [disabled]="loading"
+      />
+    </div>
+
+    <!-- Season selection dropdown.
+       Updates the season property when the user selects a year. -->
+    <div class="form-group">
+      <label for="season">NFL Season</label>
+      <select
+        id="season"
+        name="season"
+        [(ngModel)]="season"
+        [disabled]="loading"
+      >
+        <!-- Dynamically generates dropdown options from the seasons array.
+           Tracks each option using its year as a unique identifier. -->
+        @for (year of seasons; track year) {
+          <option [value]="year">{{ year }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Submits the search form.
+       Disables the button during API requests to prevent duplicate searches.
+       Changes the button text based on the current loading state. -->
+    <button type="submit" [disabled]="loading">
+      {{ loading ? 'Searching...' : 'Find My Leagues' }}
+    </button>
+  </form>
+
+  <!-- Display feedback when a search fails. -->
+  @if (errorMessage) {
+    <p class="error-message" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  <!-- Display the leagues returned by the Sleeper API. -->
+  @if (leagues.length > 0) {
+    <section class="league-results">
+      <h2>Your Leagues</h2>
+
+      @for (league of leagues; track league.league_id) {
+        <a
+          class="league-card"
+          [routerLink]="['/league', league.league_id]"
+        >
+          <h3>{{ league.name }}</h3>
+          <p>{{ league.total_rosters }} Teams</p>
+          <p>{{ league.season }} Season</p>
+        </a>
+      }
+    </section>
+  }
+</section>
