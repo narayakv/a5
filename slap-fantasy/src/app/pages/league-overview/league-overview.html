@@ -22,22 +22,71 @@
     <!-- The combined roster and owner statistics. -->
     <section class="standings-section">
       <h2>League Standings</h2>
+      <p class="sorting-instructions">
+        Select a column heading to sort the standings.
+        Select it again to reverse the sorting direction.
+      </p>
 
       <!-- Container allows horizontal scrolling on smaller screens
            once responsive styling is implemented. -->
       <div class="table-container">
         <table class="standings-table">
 
-          <!-- Standings table column headings. -->
+          <!-- Clickable column headings allow users to sort team statistics. -->
           <thead>
-            <tr>
-              <th scope="col">Rank</th>
+          <tr>
+              <th scope="col">#</th>
               <th scope="col">Team</th>
               <th scope="col">Owner</th>
-              <th scope="col">Record</th>
-              <th scope="col">Points For</th>
-              <th scope="col">Points Against</th>
-            </tr>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'wins' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('wins')">
+                  Record
+                  {{ sortColumn === 'wins' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'pointsFor' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('pointsFor')">
+                  Points For
+                  {{ sortColumn === 'pointsFor' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'pointsAgainst' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('pointsAgainst')">
+                  Points Against
+                  {{ sortColumn === 'pointsAgainst' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'allPlayWins' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('allPlayWins')">
+                  All-Play Record
+                  {{ sortColumn === 'allPlayWins' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'expectedWins' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('expectedWins')">
+                  Expected Wins
+                  {{ sortColumn === 'expectedWins' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+
+              <th scope="col"
+                  [attr.aria-sort]="sortColumn === 'luckScore' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="sortStandings('luckScore')">
+                  Luck Score
+                  {{ sortColumn === 'luckScore' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+              </button>
+              </th>
+          </tr>
           </thead>
 
           <!-- Generate one row for each team in the standings array.
@@ -51,11 +100,47 @@
                 <td>{{ team.wins }}-{{ team.losses }}-{{ team.ties }}</td>
                 <td>{{ team.pointsFor.toFixed(2) }}</td>
                 <td>{{ team.pointsAgainst.toFixed(2) }}</td>
+                <!-- Display the team's advanced regular-season statistics. -->
+                <td>
+                {{ team.allPlayWins }}-{{ team.allPlayLosses }}-{{ team.allPlayTies }}
+                </td>
+
+                <td>{{ team.expectedWins.toFixed(2) }}</td>
+
+                <td>
+                {{ team.luckScore > 0 ? '+' : '' }}{{ team.luckScore.toFixed(2) }}
+                </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      <div class="analytics-explanation">
+        <h3>Explaining the Analytics</h3>
+
+        <p>
+            <strong>All-Play Record:</strong>
+            Your record if you played every other team each week.
+        </p>
+
+        <p>
+            <strong>Expected Wins:</strong>
+            The number of head-to-head wins expected based on your
+            weekly scoring performance.
+        </p>
+
+        <p>
+            <strong>Luck Score:</strong>
+            Actual head-to-head win equivalents minus expected wins.
+            Positive values indicate good matchup luck, while
+            negative values indicate bad matchup luck.
+        </p>
+
+        <p>
+            Advanced statistics include completed regular-season weeks only
+            and do not include additional wins awarded through median scoring.
+        </p>
+        </div>
     </section>
   }
 </section>

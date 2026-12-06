@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
+import { Analytics } from '../../services/analytics';
 
 import { Sleeper } from '../../services/sleeper';
 import {
@@ -9,6 +10,15 @@ import {
   SleeperRoster
 } from '../../models/sleeper.models';
 import { TeamStanding } from '../../models/standings.models';
+
+// Statistics that can be used to sort the standings table.
+type SortColumn =
+  | 'wins'
+  | 'pointsFor'
+  | 'pointsAgainst'
+  | 'allPlayWins'
+  | 'expectedWins'
+  | 'luckScore';
 
 /**
  * Displays league standings and advanced fantasy football analytics
@@ -27,6 +37,9 @@ export class LeagueOverview implements OnInit {
   // Access the league ID from the current URL.
   private readonly route = inject(ActivatedRoute);
 
+  // Access the analytics service to calculate advanced team statistics.
+  private readonly analytics = inject(Analytics);
+
   // Notify Angular when asynchronous data retrieval finishes.
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -39,6 +52,10 @@ export class LeagueOverview implements OnInit {
 
   // Store combined team standings and analytics.
   standings: TeamStanding[] = [];
+
+  // Track the currently selected sorting column and direction.
+  sortColumn: SortColumn = 'wins';
+  sortDirection: 'asc' | 'desc' = 'desc';
 
   // Track loading state and error messages.
   loading = false;
@@ -85,6 +102,32 @@ export class LeagueOverview implements OnInit {
 
       // Combine the retrieved data into team standings.
       this.buildStandings();
+
+      // Retrieve matchup data for all completed regular-season weeks.
+      const historicalMatchups =
+          await this.analytics.getHistoricalMatchups(this.league);
+
+      // Retrieve the roster IDs for every team in the league.
+      const rosterIds = this.rosters.map(roster => roster.roster_id);
+
+      // Calculate advanced statistics for every team.
+      const seasonAnalytics = this.analytics.calculateSeasonAnalytics(
+          historicalMatchups,
+          rosterIds
+      );
+
+      // Merge the advanced statistics into the existing standings.
+      for (const team of this.standings) {
+          const stats = seasonAnalytics.get(team.rosterId);
+
+          if (stats) {
+              team.allPlayWins = stats.allPlayWins;
+              team.allPlayLosses = stats.allPlayLosses;
+              team.allPlayTies = stats.allPlayTies;
+              team.expectedWins = stats.expectedWins;
+              team.luckScore = stats.luckScore;
+          }
+      }
 
     } catch {
       this.errorMessage = 'Unable to retrieve league data. Please try again.';
@@ -149,5 +192,33 @@ export class LeagueOverview implements OnInit {
     this.standings.sort(
       (a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor
     );
+  }
+
+  /**
+   * Sorts the standings by the selected statistic.
+   * Reverses the direction if the same column is selected again.
+   */
+  sortStandings(column: SortColumn): void {
+
+    // Reverse the direction when clicking the same column.
+    if (this.sortColumn === column) {
+      this.sortDirection =
+        this.sortDirection === 'desc' ? 'asc' : 'desc';
+    } else {
+      // Default to descending order when selecting a new column.
+      this.sortColumn = column;
+      this.sortDirection = 'desc';
+    }
+
+    // Determine the multiplier for the sorting direction.
+    const direction = this.sortDirection === 'asc' ? 1 : -1;
+
+    // Sort teams by the selected statistic.
+    this.standings.sort((a, b) => {
+      const difference = a[column] - b[column];
+
+      // Use points scored as the tiebreaker.
+      return difference * direction || b.pointsFor - a.pointsFor;
+    });
   }
 }
