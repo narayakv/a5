@@ -107,6 +107,42 @@
         </div>
     </section>
 
+    <!-- Visualize the selected team's weekly scoring performance. -->
+    <section class="performance-charts">
+        <h3>Performance Charts</h3>
+
+        <div class="chart-card">
+            <h4>Weekly Scoring Performance</h4>
+
+            <p>
+                Compare the selected team's weekly scores against
+                its opponents and the league average.
+            </p>
+
+            @if (weeklyScoringChart) {
+                <app-performance-chart
+                    [config]="weeklyScoringChart"
+                    chartLabel="Weekly team scores compared to opponent scores and league averages"
+                ></app-performance-chart>
+            }
+        </div>
+        <div class="chart-card">
+            <h4>Actual vs. Expected Wins</h4>
+
+            <p>
+                Compare the selected team's actual head-to-head wins
+                against its expected wins based on weekly scoring.
+            </p>
+
+            @if (winsComparisonChart) {
+                <app-performance-chart
+                    [config]="winsComparisonChart"
+                    chartLabel="Comparison of actual wins and expected wins"
+                ></app-performance-chart>
+            }
+        </div>
+    </section>
+
     <!-- Display the selected team's week-by-week performance. -->
     <section class="weekly-performance">
         <h3>Weekly Performance</h3>

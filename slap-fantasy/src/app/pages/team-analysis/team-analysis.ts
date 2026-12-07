@@ -10,8 +10,11 @@ import { SleeperLeague, SleeperLeagueUser, SleeperRoster, SleeperMatchup } from 
 
 import { TeamAnalytics, WeeklyTeamPerformance, TeamScoringStats } from '../../models/analytics.models';
 
+import { ChartConfiguration } from 'chart.js';
+import { PerformanceChart } from '../../components/performance-chart/performance-chart';
+
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, PerformanceChart],
   selector: 'app-team-analysis',
   styleUrl: './team-analysis.css',
   templateUrl: './team-analysis.html',
@@ -44,6 +47,12 @@ export class TeamAnalysis implements OnInit {
   // Store the selected team's detailed performance statistics.
   weeklyPerformances: WeeklyTeamPerformance[] = [];
   scoringStats: TeamScoringStats | null = null;
+
+  // Store the configuration for the weekly scoring chart.
+  weeklyScoringChart: ChartConfiguration | null = null;
+
+  // Store the configuration for the wins comparison chart.
+  winsComparisonChart: ChartConfiguration | null = null;
 
   // Track loading state and error messages.
   loading = false;
@@ -160,6 +169,151 @@ export class TeamAnalysis implements OnInit {
     // Calculate season-wide scoring statistics.
     this.scoringStats = this.analytics.calculateTeamScoringStats(
       this.weeklyPerformances
-    );
+    );  
+    // Rebuild performance charts for the selected team.
+    this.buildWeeklyScoringChart();
+    this.buildWinsComparisonChart();
+  }
+
+  /**
+   * Creates a line chart comparing the selected team's weekly
+   * scores, opponent scores, and league averages.
+   */
+  private buildWeeklyScoringChart(): void {
+
+    this.weeklyScoringChart = {
+      type: 'line',
+
+      data: {
+        // Label the horizontal axis using completed weeks.
+        labels: this.weeklyPerformances.map(
+          performance => `Week ${performance.week}`
+        ),
+
+        datasets: [
+          {
+            label: 'Team Score',
+            data: this.weeklyPerformances.map(
+              performance => performance.points
+            ),
+            borderColor: '#38bdf8',
+            backgroundColor: '#38bdf8',
+            pointStyle: 'circle',
+            borderWidth: 3,
+            tension: 0.2
+          },
+          {
+            label: 'Opponent Score',
+            data: this.weeklyPerformances.map(
+              performance => performance.opponentPoints
+            ),
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointStyle: 'triangle',
+            borderDash: [6, 4],
+            borderWidth: 2,
+            tension: 0.2
+          },
+          {
+            label: 'League Average',
+            data: this.weeklyPerformances.map(
+              performance => performance.leagueAverage
+            ),
+            borderColor: '#94a3b8',
+            backgroundColor: '#94a3b8',
+            pointStyle: 'rect',
+            borderDash: [2, 4],
+            borderWidth: 2,
+            tension: 0.2
+          }
+        ]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              usePointStyle: true
+            }
+          }
+        },
+
+        scales: {
+          y: {
+            title: {
+              display: true,
+              text: 'Fantasy Points'
+            }
+          }
+        }
+      }
+    };
+  }
+
+  /**
+   * Creates a bar chart comparing the selected team's
+   * actual wins against its expected wins.
+   */
+  private buildWinsComparisonChart(): void {
+
+    // Ensure analytics are available for the selected team.
+    if (!this.selectedAnalytics) {
+      this.winsComparisonChart = null;
+      return;
+    }
+
+    this.winsComparisonChart = {
+      type: 'bar',
+
+      data: {
+        labels: ['Actual Wins', 'Expected Wins'],
+
+        datasets: [
+          {
+            label: 'Wins',
+            data: [
+              this.selectedAnalytics.actualWins,
+              this.selectedAnalytics.expectedWins
+            ],
+            backgroundColor: ['#38bdf8', '#f59e0b'],
+            borderColor: ['#38bdf8', '#f59e0b'],
+            borderWidth: 1,
+            borderRadius: 6,
+            maxBarThickness: 100
+          }
+        ]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: this.weeklyPerformances.length,
+            title: {
+              display: true,
+              text: 'Wins'
+            }
+          }
+        }
+      }
+    };
   }
 }
