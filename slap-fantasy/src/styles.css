@@ -291,19 +291,3 @@ th[aria-sort="descending"] button {
     background-color: var(--surface-hover);
   }
 }
-
-/* Hide the scrolling instruction on larger screens. */
-.scroll-hint {
-  display: none;
-}
-
-/* Display the scrolling instruction on mobile devices. */
-@media (max-width: 768px) {
-  .scroll-hint {
-    display: block;
-    margin: 0 0 12px;
-    color: var(--primary);
-    font-size: 0.8rem;
-    font-weight: 500;
-  }
-}

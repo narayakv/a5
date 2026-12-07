@@ -33,7 +33,7 @@ http://localhost:4200 in a web browser.
 
 To use the application's features, enter a valid Sleeper
 username and select a season. My username is Naani3, so you can
-use that and select the 2026 season onthe Home Page. I recommend selecting
+use that and select the 2026 season on the Home Page. I recommend selecting
 the GGS league to explore the application's features. Selecting a league will
 also provide access to the other three pages.
 
@@ -105,7 +105,7 @@ SLAP Fantasy has four pages: Home, League Overview, Team Analysis, and Weekly Re
 page allows users to search for their Sleeper leagues, while the remaining three pages allow users to
 explore leage standings and advanced statistics, individual team performance, and weekly matchups
 and scoring rankings. The navigation links for these three pages only appear after a user selects
-a league to because they require a league selection to display their advanced stats.
+a league because they require a league selection to display their advanced stats.
 
 10. interactive feature(s).
 
