@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { Analytics } from '../../services/analytics';
 
@@ -26,7 +26,6 @@ type SortColumn =
  */
 @Component({
   selector: 'app-league-overview',
-  imports: [RouterLink],
   templateUrl: './league-overview.html',
   styleUrl: './league-overview.css'
 })
