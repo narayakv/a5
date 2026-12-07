@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { SleeperLeague, SleeperMatchup } from '../models/sleeper.models';
 import { Sleeper } from './sleeper';
-import { TeamAnalytics } from '../models/analytics.models';
+import { TeamAnalytics, WeeklyTeamPerformance, TeamScoringStats } from '../models/analytics.models';
 
 /**
  * Calculates advanced fantasy football statistics
@@ -244,6 +244,149 @@ export class Analytics {
         }
 
         return analytics;
+    }
+
+    /**
+     * Calculates weekly performance statistics for a selected team
+     * throughout the completed regular season.
+     */
+    calculateTeamPerformance(
+        rosterId: number,
+        historicalMatchups: Map<number, SleeperMatchup[]>,
+        teamNames: Map<number, string>
+    ): WeeklyTeamPerformance[] {
+
+        const performances: WeeklyTeamPerformance[] = [];
+
+        // Iterate through every completed week.
+        for (const [week, matchups] of historicalMatchups) {
+
+            // Find the selected team's matchup data.
+            const team = matchups.find(
+                matchup => matchup.roster_id === rosterId
+            );
+
+            if (!team) {
+                continue;
+            }
+
+            const points = this.getMatchupScore(team);
+
+            // Calculate the average score across the league.
+            const totalPoints = matchups.reduce(
+                (total, matchup) => total + this.getMatchupScore(matchup),
+                0
+            );
+
+            const leagueAverage = totalPoints / matchups.length;
+
+            // Find the team's scheduled opponent.
+            const opponent = team.matchup_id === null
+                ? undefined
+                : matchups.find(matchup =>
+                    matchup.matchup_id === team.matchup_id &&
+                    matchup.roster_id !== rosterId
+                );
+
+            const opponentPoints = opponent
+                ? this.getMatchupScore(opponent)
+                : null;
+
+            const opponentName = opponent
+                ? teamNames.get(opponent.roster_id) ||
+                `Team ${opponent.roster_id}`
+                : 'No Opponent';
+
+            // Determine the actual matchup result.
+            const actualWin = this.calculateActualWin(team, matchups);
+
+            const result = actualWin === null ? 'Bye'
+                : actualWin === 1 ? 'Win'
+                    : actualWin === 0 ? 'Loss'
+                        : 'Tie';
+
+            // Reuse our existing all-play calculation.
+            const allPlay = this.calculateWeeklyAllPlay(team, matchups);
+
+            const opponents =
+                allPlay.wins + allPlay.losses + allPlay.ties;
+
+            // Calculate expected wins for the scheduled matchup.
+            const expectedWins = opponents > 0 && actualWin !== null
+                ? (allPlay.wins + 0.5 * allPlay.ties) / opponents
+                : null;
+
+            // Store the team's weekly performance.
+            performances.push({
+                week,
+                points,
+                leagueAverage,
+                opponentName,
+                opponentPoints,
+                result,
+                allPlayWins: allPlay.wins,
+                allPlayLosses: allPlay.losses,
+                allPlayTies: allPlay.ties,
+                expectedWins
+            });
+        }
+
+        // Return performances in chronological order.
+        return performances.sort((a, b) => a.week - b.week);
+    }
+
+    /**
+     * Calculates season-wide scoring statistics using
+     * an individual team's weekly performances.
+     */
+    calculateTeamScoringStats(
+        performances: WeeklyTeamPerformance[]
+    ): TeamScoringStats {
+
+        // Return default values if no weeks have been completed.
+        if (performances.length === 0) {
+            return {
+                averagePoints: 0,
+                highestScore: 0,
+                lowestScore: 0,
+                averageOpponentPoints: null
+            };
+        }
+
+        // Retrieve the team's score from each completed week.
+        const scores = performances.map(performance => performance.points);
+
+        // Calculate the team's average weekly score.
+        const totalPoints = scores.reduce(
+            (total, points) => total + points,
+            0
+        );
+
+        const averagePoints = totalPoints / scores.length;
+
+        // Determine the highest and lowest weekly scores.
+        const highestScore = Math.max(...scores);
+        const lowestScore = Math.min(...scores);
+
+        // Retrieve opponent scores, excluding bye weeks.
+        const opponentScores = performances
+            .map(performance => performance.opponentPoints)
+            .filter((points): points is number => points !== null);
+
+        // Calculate the average score of scheduled opponents.
+        const averageOpponentPoints = opponentScores.length > 0
+            ? opponentScores.reduce(
+                (total, points) => total + points,
+                0
+            ) / opponentScores.length
+            : null;
+
+        return {
+            averagePoints,
+            highestScore,
+            lowestScore,
+            averageOpponentPoints
+        };
     }
 }
 

@@ -1,1 +1,174 @@
-<p>team-analysis works!</p>
+<section class="team-analysis-container">
+
+    <!-- Display loading and error messages. -->
+    @if (loading) {
+    <p role="status">Loading team analysis...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="error-message" role="alert">
+        {{ errorMessage }}
+    </p>
+    }
+
+    @if (league && !loading && !errorMessage) {
+
+    <!-- Display the league and page information. -->
+    <div class="page-heading">
+        <h1>Team Analysis</h1>
+        <p>{{ league.name }} | {{ league.season }} Season</p>
+    </div>
+
+    <!-- Allow the user to select any team in the league. -->
+    <div class="team-selection">
+        <label for="team-select">Select a Team</label>
+
+        <select id="team-select" [ngModel]="selectedRosterId" (ngModelChange)="selectTeam($event)">
+            @for (roster of rosters; track roster.roster_id) {
+            <option [ngValue]="roster.roster_id">
+                {{ teamNames.get(roster.roster_id) }}
+            </option>
+            }
+        </select>
+    </div>
+
+    @if (selectedRoster && selectedAnalytics && scoringStats) {
+
+    <h2>{{ teamNames.get(selectedRoster.roster_id) }}</h2>
+
+    @if (weeklyPerformances.length === 0) {
+    <p>No completed regular-season weeks are available.</p>
+    } @else {
+
+    <!-- Display the selected team's season analytics. -->
+    <section class="season-analytics">
+        <h3>Season Analytics</h3>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h4>Actual Wins</h4>
+                <p>{{ selectedAnalytics.actualWins.toFixed(2) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h4>Expected Wins</h4>
+                <p>{{ selectedAnalytics.expectedWins.toFixed(2) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h4>Luck Score</h4>
+                <p>
+                    {{ selectedAnalytics.luckScore > 0 ? '+' : '' }}{{ selectedAnalytics.luckScore.toFixed(2) }}
+                </p>
+            </div>
+
+            <div class="stat-card">
+                <h4>All-Play Record</h4>
+                <p>
+                    {{ selectedAnalytics.allPlayWins }}-{{ selectedAnalytics.allPlayLosses }}-{{
+                    selectedAnalytics.allPlayTies }}
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Display the selected team's scoring statistics. -->
+    <section class="scoring-statistics">
+        <h3>Scoring Statistics</h3>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h4>Average Weekly Score</h4>
+                <p>{{ scoringStats.averagePoints.toFixed(2) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h4>Highest Weekly Score</h4>
+                <p>{{ scoringStats.highestScore.toFixed(2) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h4>Lowest Weekly Score</h4>
+                <p>{{ scoringStats.lowestScore.toFixed(2) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h4>Average Opponent Score</h4>
+                <p>
+                    {{ scoringStats.averageOpponentPoints !== null
+                    ? scoringStats.averageOpponentPoints.toFixed(2)
+                    : 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Display the selected team's week-by-week performance. -->
+    <section class="weekly-performance">
+        <h3>Weekly Performance</h3>
+
+        <div class="table-container">
+            <table class="performance-table">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Week</th>
+                        <th scope="col">Opponent</th>
+                        <th scope="col">Points Scored</th>
+                        <th scope="col">Opponent Points</th>
+                        <th scope="col">League Average</th>
+                        <th scope="col">Result</th>
+                        <th scope="col">All-Play Record</th>
+                        <th scope="col">Expected Wins</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (performance of weeklyPerformances; track performance.week) {
+                    <tr>
+                        <td>{{ performance.week }}</td>
+
+                        <td>{{ performance.opponentName }}</td>
+
+                        <td>{{ performance.points.toFixed(2) }}</td>
+
+                        <td>
+                            {{ performance.opponentPoints !== null
+                            ? performance.opponentPoints.toFixed(2)
+                            : 'N/A' }}
+                        </td>
+
+                        <td>{{ performance.leagueAverage.toFixed(2) }}</td>
+
+                        <td [class.win]="performance.result === 'Win'" [class.loss]="performance.result === 'Loss'">
+                            {{ performance.result }}
+                        </td>
+
+                        <td>
+                            {{ performance.allPlayWins }}-{{ performance.allPlayLosses }}-{{ performance.allPlayTies }}
+                        </td>
+
+                        <td>
+                            {{ performance.expectedWins !== null
+                            ? performance.expectedWins.toFixed(2)
+                            : 'N/A' }}
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </section>
+
+    }
+
+    }
+
+    }
+
+</section>
