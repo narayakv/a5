@@ -1,0 +1,19 @@
+/* Establish the main application layout. */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Center page content and maintain consistent spacing. */
+main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+/* Reduce outer spacing on smaller screens. */
+@media (max-width: 768px) {
+  main {
+    padding: 20px 16px;
+  }
+}

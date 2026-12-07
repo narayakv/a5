@@ -1,0 +1,116 @@
+/* Establish the league overview layout. */
+.league-container {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Style the league name and season information. */
+.league-heading {
+  margin-bottom: 32px;
+}
+
+.league-heading h1 {
+  margin-bottom: 8px;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.league-heading p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Separate the standings from the league heading. */
+.standings-section {
+  margin-top: 24px;
+}
+
+.standings-section h2 {
+  margin-bottom: 8px;
+}
+
+.sorting-instructions {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Maintain readable standings on smaller screens. */
+.standings-table {
+  min-width: 1000px;
+}
+
+/* Emphasize team names and ranking positions. */
+.standings-table td:nth-child(1) {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.standings-table td:nth-child(2) {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Emphasize expected wins and luck scores. */
+.standings-table td:nth-child(8) {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.standings-table td:nth-child(9) {
+  font-weight: 700;
+}
+
+/* Distinguish positive and negative luck scores. */
+.positive-luck {
+  color: var(--primary);
+}
+
+.negative-luck {
+  color: var(--secondary);
+}
+
+/* Keep team names visible while scrolling on mobile. */
+@media (max-width: 768px) {
+  .standings-table th:nth-child(2),
+  .standings-table td:nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 4px 0 8px rgba(0, 0, 0, 0.15);
+    min-width: 130px;
+    max-width: 150px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Maintain the header's darker background. */
+  .standings-table th:nth-child(2) {
+    background-color: var(--background);
+    z-index: 2;
+  }
+
+  /* Preserve row highlighting for the sticky column. */
+  .standings-table tbody tr:hover td:nth-child(2) {
+    background-color: var(--surface-hover);
+  }
+}
+
+/* Hide the scrolling instruction on larger screens. */
+.scroll-hint {
+  display: none;
+}
+
+/* Display the scrolling instruction on mobile devices. */
+@media (max-width: 768px) {
+  .scroll-hint {
+    display: block;
+    margin: 0 0 12px;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+}

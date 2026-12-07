@@ -59,6 +59,11 @@ export class PerformanceChart implements AfterViewInit, OnChanges, OnDestroy{
     // Destroy the previous chart before creating a new one.
     this.chart?.destroy();
 
+    // Apply consistent styling for the dark application theme.
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = '#334155';
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
     // Create a new chart using the canvas and configuration.
     this.chart = new Chart(
       this.chartCanvas.nativeElement,

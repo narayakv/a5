@@ -29,6 +29,9 @@
 
       <!-- Container allows horizontal scrolling on smaller screens
            once responsive styling is implemented. -->
+      <p class="scroll-hint">
+        ↔ Swipe horizontally to view more statistics.
+      </p>
       <div class="table-container">
         <table class="standings-table">
 
@@ -107,9 +110,12 @@
 
                 <td>{{ team.expectedWins.toFixed(2) }}</td>
 
-                <td>
-                {{ team.luckScore > 0 ? '+' : '' }}{{ team.luckScore.toFixed(2) }}
-                </td>
+                <td
+                    [class.positive-luck]="team.luckScore > 0.005"
+                    [class.negative-luck]="team.luckScore < -0.005"
+                    >
+                    {{ team.luckScore > 0.005 ? '+' : '' }}{{ team.luckScore.toFixed(2) }}
+                    </td>
               </tr>
             }
           </tbody>

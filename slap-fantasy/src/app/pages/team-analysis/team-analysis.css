@@ -1,0 +1,144 @@
+/* Establish the team analysis page layout. */
+.team-analysis-container {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Style the page heading. */
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin-bottom: 8px;
+  letter-spacing: -1px;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Style the team selection controls. */
+.team-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.team-selection label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.team-selection select {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* Separate the different analytics sections. */
+.season-analytics,
+.scoring-statistics,
+.performance-charts,
+.weekly-performance {
+  margin-top: 32px;
+}
+
+/* Display statistics in a responsive card grid. */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 200px), 1fr)
+  );
+  gap: 16px;
+}
+
+/* Style individual statistics cards. */
+.stat-card {
+  padding: 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.stat-card h4 {
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card p {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Style the chart panels. */
+.chart-card {
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.chart-card h4 {
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.chart-card p {
+  margin-top: 0;
+  margin-bottom: 24px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Maintain readable weekly performance statistics. */
+.performance-table {
+  min-width: 900px;
+}
+
+.performance-table td:nth-child(2) {
+  font-weight: 600;
+}
+
+/* Adapt the team analysis page for mobile devices. */
+@media (max-width: 600px) {
+  .team-selection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .team-selection select {
+    max-width: none;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-card p {
+    font-size: 1.4rem;
+  }
+
+  .chart-card {
+    padding: 16px;
+  }
+}

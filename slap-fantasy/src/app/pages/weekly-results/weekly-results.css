@@ -1,0 +1,174 @@
+/* Establish the weekly results page layout. */
+.weekly-results-container {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Style the page heading. */
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin-bottom: 8px;
+  letter-spacing: -1px;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Style the week selection controls. */
+.week-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.week-selection label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.week-selection select {
+  min-width: 160px;
+}
+
+/* Separate the weekly results sections. */
+.weekly-matchups,
+.weekly-rankings {
+  margin-top: 32px;
+}
+
+/* Arrange matchups in a responsive grid. */
+.matchups-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 320px), 1fr)
+  );
+  gap: 16px;
+}
+
+/* Create scoreboard-style matchup cards. */
+.matchup-card {
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Display team information and scores horizontally. */
+.matchup-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-left: 4px solid transparent;
+}
+
+/* Separate the two teams in each matchup. */
+.matchup-team + .matchup-team {
+  border-top: 1px solid var(--border);
+}
+
+.matchup-team-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.matchup-team-info h3 {
+  margin-bottom: 4px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Display explicit matchup result labels. */
+.matchup-result {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Emphasize fantasy point totals. */
+.matchup-score {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Highlight the winning team. */
+.matchup-team.winner {
+  background-color: rgba(56, 189, 248, 0.06);
+  border-left-color: var(--primary);
+}
+
+.winner .matchup-score,
+.winner .matchup-result {
+  color: var(--primary);
+}
+
+/* Style the weekly scoring rankings. */
+.weekly-rankings h2 {
+  margin-bottom: 8px;
+}
+
+/* Style the weekly scoring rankings description. */
+.weekly-rankings > p:not(.scroll-hint) {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.weekly-rankings-table {
+  min-width: 700px;
+}
+
+.weekly-rankings-table td:nth-child(1) {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.weekly-rankings-table td:nth-child(2) {
+  font-weight: 700;
+}
+
+.weekly-rankings-table td:nth-child(3) {
+  font-weight: 600;
+}
+
+/* Adapt the matchup cards for mobile devices. */
+@media (max-width: 600px) {
+  .week-selection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .week-selection select {
+    width: 100%;
+  }
+
+  .matchups-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .matchup-team {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .matchup-score {
+    font-size: 1.2rem;
+  }
+}
