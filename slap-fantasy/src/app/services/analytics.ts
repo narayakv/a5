@@ -3,6 +3,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { SleeperLeague, SleeperMatchup } from '../models/sleeper.models';
 import { Sleeper } from './sleeper';
 import { TeamAnalytics, WeeklyTeamPerformance, TeamScoringStats } from '../models/analytics.models';
+import { WeeklyTeamResult, WeeklyMatchupResult } from '../models/weekly-results.models';
 
 /**
  * Calculates advanced fantasy football statistics
@@ -387,6 +388,105 @@ export class Analytics {
             lowestScore,
             averageOpponentPoints
         };
+    }
+
+    /**
+     * Calculates each team's performance for a selected week
+     * and ranks the teams by fantasy points scored.
+     */
+    calculateWeeklyResults(
+        matchups: SleeperMatchup[],
+        teamNames: Map<number, string>
+    ): WeeklyTeamResult[] {
+        const results: WeeklyTeamResult[] = [];
+
+        for (const team of matchups) {
+            const points = this.getMatchupScore(team);
+
+            // Compare the team's score against every other team.
+            const allPlay = this.calculateWeeklyAllPlay(team, matchups);
+
+            const opponents = allPlay.wins + allPlay.losses + allPlay.ties;
+
+            // Determine the actual head-to-head result.
+            const actualWin = this.calculateActualWin(team, matchups);
+
+            const result = actualWin === null ? 'Bye'
+                : actualWin === 1 ? 'Win'
+                    : actualWin === 0 ? 'Loss'
+                        : 'Tie';
+
+            // Calculate expected wins based on weekly scoring performance.
+            const expectedWins = opponents > 0 && actualWin !== null
+                ? (allPlay.wins + 0.5 * allPlay.ties) / opponents
+                : null;
+
+            results.push({
+                rosterId: team.roster_id,
+                teamName: teamNames.get(team.roster_id) || `Team ${team.roster_id}`,
+                points,
+                allPlayWins: allPlay.wins,
+                allPlayLosses: allPlay.losses,
+                allPlayTies: allPlay.ties,
+                expectedWins,
+                result
+            });
+        }
+
+        // Rank teams from highest to lowest weekly score.
+        return results.sort((a, b) => b.points - a.points);
+    }
+
+    /**
+     * Groups teams into their head-to-head matchups
+     * for a selected week.
+     */
+    calculateWeeklyMatchups(
+        matchups: SleeperMatchup[],
+        results: WeeklyTeamResult[]
+    ): WeeklyMatchupResult[] {
+        const groupedMatchups = new Map<number, WeeklyTeamResult[]>();
+
+        // Create a lookup map for each team's weekly results.
+        const resultsByRoster = new Map(
+            results.map(team => [team.rosterId, team])
+        );
+
+        for (const matchup of matchups) {
+            // Teams without an opponent do not have a matchup card.
+            if (matchup.matchup_id === null) {
+                continue;
+            }
+
+            const team = resultsByRoster.get(matchup.roster_id);
+
+            if (!team) {
+                continue;
+            }
+
+            // Create a group if this matchup has not been encountered.
+            if (!groupedMatchups.has(matchup.matchup_id)) {
+                groupedMatchups.set(matchup.matchup_id, []);
+            }
+
+            groupedMatchups.get(matchup.matchup_id)!.push(team);
+        }
+
+        const weeklyMatchups: WeeklyMatchupResult[] = [];
+
+        // Convert each group into a head-to-head matchup.
+        for (const [matchupId, teams] of groupedMatchups) {
+            if (teams.length === 2) {
+                weeklyMatchups.push({
+                    matchupId,
+                    team1: teams[0],
+                    team2: teams[1]
+                });
+            }
+        }
+
+        // Display matchups in order of their matchup IDs.
+        return weeklyMatchups.sort((a, b) => a.matchupId - b.matchupId);
     }
 }
 

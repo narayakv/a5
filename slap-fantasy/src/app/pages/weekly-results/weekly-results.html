@@ -1,1 +1,158 @@
-<p>weekly-results works!</p>
+<section class="weekly-results-container">
+
+  <!-- Display loading and error messages. -->
+  @if (loading) {
+    <p role="status">Loading weekly results...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  }
+
+  @if (league && !loading && !errorMessage) {
+
+    <!-- Display the league information. -->
+    <div class="page-heading">
+      <h1>Weekly Results</h1>
+      <p>{{ league.name }} | {{ league.season }} Season</p>
+    </div>
+
+    @if (completedWeeks.length === 0) {
+      <p>No completed regular-season weeks are available.</p>
+    } @else {
+
+      <!-- Allow the user to select a completed week. -->
+      <div class="week-selection">
+        <label for="week-select">Select Week</label>
+
+        <select
+          id="week-select"
+          [ngModel]="selectedWeek"
+          (ngModelChange)="selectWeek($event)"
+        >
+          @for (week of completedWeeks; track week) {
+            <option [ngValue]="week">Week {{ week }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Display the head-to-head matchups. -->
+      <section class="weekly-matchups">
+        <h2>Week {{ selectedWeek }} Matchups</h2>
+
+        @if (weeklyMatchups.length === 0) {
+          <p>No head-to-head matchups are available for this week.</p>
+        }
+
+        <div class="matchups-grid">
+          @for (matchup of weeklyMatchups; track matchup.matchupId) {
+
+            <div class="matchup-card">
+
+              <div
+                class="matchup-team"
+                [class.winner]="matchup.team1.result === 'Win'"
+              >
+                <div class="matchup-team-info">
+                  <h3>{{ matchup.team1.teamName }}</h3>
+                  <span class="matchup-result">
+                    {{ matchup.team1.result }}
+                  </span>
+                </div>
+
+                <span class="matchup-score">
+                  {{ matchup.team1.points.toFixed(2) }}
+                </span>
+              </div>
+
+              <div
+                class="matchup-team"
+                [class.winner]="matchup.team2.result === 'Win'"
+              >
+                <div class="matchup-team-info">
+                  <h3>{{ matchup.team2.teamName }}</h3>
+                  <span class="matchup-result">
+                    {{ matchup.team2.result }}
+                  </span>
+                </div>
+
+                <span class="matchup-score">
+                  {{ matchup.team2.points.toFixed(2) }}
+                </span>
+              </div>
+
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Rank every team by its weekly scoring performance. -->
+      <section class="weekly-rankings">
+        <h2>Week {{ selectedWeek }} Scoring Rankings</h2>
+
+        <p>
+          Compare each team's scoring performance against
+          the rest of the league.
+        </p>
+
+        <div class="table-container">
+          <table class="weekly-rankings-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Team</th>
+                <th scope="col">Points Scored</th>
+                <th scope="col">Result</th>
+                <th scope="col">All-Play Record</th>
+                <th scope="col">Expected Wins</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (team of weeklyResults; track team.rosterId; let rank = $index) {
+                <tr>
+                  <td>{{ rank + 1 }}</td>
+                  <td>{{ team.teamName }}</td>
+                  <td>{{ team.points.toFixed(2) }}</td>
+
+                  <td
+                    [class.win]="team.result === 'Win'"
+                    [class.loss]="team.result === 'Loss'"
+                  >
+                    {{ team.result }}
+                  </td>
+
+                  <td>
+                    {{ team.allPlayWins }}-{{ team.allPlayLosses }}-{{ team.allPlayTies }}
+                  </td>
+
+                  <td>
+                    {{ team.expectedWins !== null
+                      ? team.expectedWins.toFixed(2)
+                      : 'N/A' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="analytics-explanation">
+          <p>
+            <strong>All-Play Record:</strong>
+            The team's hypothetical record if it played every
+            other team in the league during the selected week.
+          </p>
+
+          <p>
+            <strong>Expected Wins:</strong>
+            The probability of winning against a randomly
+            selected opponent based on weekly scoring performance.
+            Ties count as half a win.
+          </p>
+        </div>
+      </section>
+
+    }
+  }
+</section>
